@@ -1,0 +1,11 @@
+﻿// Saitec.PdfDsl
+// Copyright (c) 2025 Daniel Ahumada
+// Licensed under the MIT License. See LICENSE file in the project root for full license information.
+
+using Saitec.PdfDsl.Rendering;
+
+namespace Saitec.PdfDsl.Commands.Common;
+
+public interface IPdfCommand {
+    void Execute(PdfRenderContext ctx);
+}
