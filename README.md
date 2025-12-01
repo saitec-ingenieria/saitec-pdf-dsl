@@ -1,4 +1,7 @@
-﻿# Saitec.PdfDsl
+﻿![Nuget](https://img.shields.io/nuget/v/saitec.pdfdsl)
+[![Download PdfDsl from nuget](https://img.shields.io/nuget/dt/saitec.pdfdsl?label=Nuget%20downloads)](https://www.nuget.org/packages/saitec.pdfdsl/)
+
+# Saitec.PdfDsl
 
 **Saitec.PdfDsl** is a lightweight, extensible **domain-specific language (DSL)** designed to generate PDF documents using simple text instructions.  
 It is built on top of **PdfSharp**, offering a clean abstraction between *what* is described (the DSL) and *how* it is rendered (PdfSharp drawing engine).
