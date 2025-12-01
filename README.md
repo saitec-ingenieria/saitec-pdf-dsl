@@ -248,7 +248,7 @@ Render real PDFs and compare:
 ```
 MIT License
 
-Copyright (c) 2025 Daniel Ahumada
+Copyright (c) 2025 Saitec Ingeniería S.A.S., Colombia
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

@@ -2,25 +2,26 @@
 
 	<PropertyGroup>
 		<TargetFramework>netstandard2.1</TargetFramework>
-		<AssemblyVersion>2.0.1.3</AssemblyVersion>
-		<FileVersion>2.0.1.3</FileVersion>
-		<Version>2.0.1.3</Version>
+		<AssemblyVersion>2.0.1.4</AssemblyVersion>
+		<FileVersion>2.0.1.4</FileVersion>
+		<Version>2.0.1.4</Version>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<AssemblyName>Saitec.PdfDsl</AssemblyName>
 		<RootNamespace>Saitec.PdfDsl</RootNamespace>
+		<RepositoryUrl>https://github.com/saitec-ingenieria/saitec-pdf-dsl.git</RepositoryUrl>
 		<Nullable>enable</Nullable>
 		<LangVersion>latest</LangVersion>
 		<PackageId>Saitec.PdfDsl</PackageId>
 		<PackageTags>Saitec Pdf Dsl;Pdf Generator;Pdf;Pdf Dsl;</PackageTags>
-		<Copyright>Daniel Ahumada 2025</Copyright>
+		<Copyright>Saitec Ingenieria S.A.S. Colombia</Copyright>
 		<Description>
 			PdfDsl is a lightweight DSL-based PDF generation engine built on top of PdfSharp.
 			It lets you describe pages, text, images, lines and tables using a simple text command language, which is rendered into a PDF document.
 		</Description>
 		<PackageReleaseNotes>
-			# PdfDsl v2.0.1.1
+			# PdfDsl v2.0.1.4
 		</PackageReleaseNotes>
 	</PropertyGroup>
 
