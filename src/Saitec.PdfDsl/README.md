@@ -51,6 +51,19 @@ PdfCommandFactory.Register("MYCMD", (args, cfg) => new MyCustomCommand(args));
 - Secondary text under the main cell text, with its own font  
 - **Repeating header rows on every new page**  
 
+### ✔ Conditional blocks  
+`IF:TRUE` keeps the lines until `IF-END`. `IF:FALSE` removes them. The `IF` and `IF-END` lines themselves are not drawn. Blocks can be nested.
+
+```
+IF:TRUE
+TXT:10,10,Shown when true
+IF-END
+
+IF:FALSE
+TXT:10,20,Removed when false
+IF-END
+```
+
 ### ✔ Pagination  
 Automatic page breaks when content or table rows overflow the page.
 

@@ -24,7 +24,7 @@ public static class PdfDslParser {
             .Select(line => line.Trim())
             .Where(trimmed => !string.IsNullOrEmpty(trimmed));
 
-        foreach (var trimmed in lines)
+        foreach (var trimmed in applyConditionals(lines))
         {
             // SETTINGS
             if (trimmed.StartsWith("SETTING:", StringComparison.OrdinalIgnoreCase)) {
@@ -58,6 +58,53 @@ public static class PdfDslParser {
         }
 
         return plan;
+    }
+
+    private static IEnumerable<string> applyConditionals(IEnumerable<string> lines) {
+        var included = new Stack<bool>();
+
+        foreach (var line in lines) {
+            if (isIfEnd(line)) {
+                if (included.Count > 0) {
+                    included.Pop();
+                }
+
+                continue;
+            }
+
+            if (tryReadIf(line, out var condition)) {
+                var parentIncluded = included.Count == 0 || included.Peek();
+                included.Push(parentIncluded && condition);
+                continue;
+            }
+
+            if (included.Count == 0 || included.Peek()) {
+                yield return line;
+            }
+        }
+    }
+
+    private static bool isIfEnd(string line) {
+        if (line.Length < 6 || !line.StartsWith("IF-END", StringComparison.OrdinalIgnoreCase)) {
+            return false;
+        }
+
+        return line.Length == 6 || line[6] == ':' || char.IsWhiteSpace(line[6]);
+    }
+
+    private static bool tryReadIf(string line, out bool condition) {
+        condition = false;
+        if (line.Length < 2 || !line.StartsWith("IF", StringComparison.OrdinalIgnoreCase)) {
+            return false;
+        }
+
+        if (line.Length > 2 && line[2] != ':' && !char.IsWhiteSpace(line[2])) {
+            return false;
+        }
+
+        var rest = line.Length == 2 ? string.Empty : line[2..].TrimStart(' ', '\t', ':');
+        condition = rest.Equals("TRUE", StringComparison.OrdinalIgnoreCase);
+        return true;
     }
 
     private static void parseSetting(string line, PdfJobConfig config) {

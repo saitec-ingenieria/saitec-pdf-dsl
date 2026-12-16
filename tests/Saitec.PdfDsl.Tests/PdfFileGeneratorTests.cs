@@ -65,4 +65,32 @@ public class PdfFileGeneratorTests {
         Assert.Contains("(REF-1042) Tj", text);
         Assert.Contains("/BaseFont /Helvetica-Oblique", text);
     }
+
+    [Fact]
+    public async Task GeneratePdfAsync_If_KeepsTrueBodyAndDropsFalseBody() {
+        var generator = new PdfFileGenerator();
+        var dslLines = new List<string> {
+            "IF:TRUE",
+            "TXT:10,10,Shown line",
+            "IF:FALSE",
+            "TXT:10,20,Nested hidden",
+            "IF-END",
+            "TXT:10,30,Still shown",
+            "IF-END",
+            "if:false",
+            "TXT:10,40,Hidden line",
+            "if-end",
+            "TXT:10,50,After block"
+        };
+
+        var pdfBytes = await generator.GeneratePdfAsync(dslLines, CancellationToken.None);
+
+        Assert.NotNull(pdfBytes);
+        var text = Encoding.Latin1.GetString(pdfBytes!);
+        Assert.Contains("(Shown line) Tj", text);
+        Assert.Contains("(Still shown) Tj", text);
+        Assert.Contains("(After block) Tj", text);
+        Assert.DoesNotContain("Nested hidden", text);
+        Assert.DoesNotContain("Hidden line", text);
+    }
 }
