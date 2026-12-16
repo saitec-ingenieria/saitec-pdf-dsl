@@ -37,6 +37,7 @@ public static class PdfCommandFactory {
             ["BOX"]    = (args, _) => new BoxCommand(args),
             ["SQUARE"] = (args, _) => new SquareCommand(args),
             ["IMG"]    = (args, _) => new ImageCommand(args),
+            ["B64IMG"] = (args, _) => new B64ImgCommand(args),
 
             // Table
             ["TBL-START"]   = (args, _) => new TableStartCommand(args),

@@ -93,4 +93,22 @@ public class PdfFileGeneratorTests {
         Assert.DoesNotContain("Nested hidden", text);
         Assert.DoesNotContain("Hidden line", text);
     }
+
+    [Fact]
+    public async Task GeneratePdfAsync_B64Img_EmbedsPng() {
+        const string pngBase64 =
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+        var generator = new PdfFileGenerator();
+        var dslLines = new List<string> {
+            $"B64IMG:10,20,30,40,PNG,{pngBase64}"
+        };
+
+        var pdfBytes = await generator.GeneratePdfAsync(dslLines, CancellationToken.None);
+
+        Assert.NotNull(pdfBytes);
+        var text = Encoding.Latin1.GetString(pdfBytes!);
+        Assert.Contains("/Subtype /Image", text);
+        Assert.Contains("/ColorSpace /DeviceRGB", text);
+        Assert.DoesNotContain("Error imagen", text);
+    }
 }

@@ -94,7 +94,10 @@ RIGHTTXT 10,200,20,Aligned to the right
 
 ```
 IMG C:/logos/mylogo.png,10,30,50,30
+B64IMG:10,30,50,30,PNG,<base64>
 ```
+
+`B64IMG` takes `x,y,width,height,format,base64`. The format is `PNG`, `JPG`, or `JPEG`. Any other format is decoded as PNG.
 
 ## Simple Table
 
