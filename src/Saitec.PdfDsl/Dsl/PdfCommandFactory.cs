@@ -45,6 +45,7 @@ public static class PdfCommandFactory {
             ["TBL-HEADER-START"] = (_, _) => new TableHeaderStartCommand(),
             ["TBL-HEADER-END"]   = (_, _) => new TableHeaderEndCommand(),
             ["CELL"]        = (args, _) => new TableCellCommand(args),
+            ["CELL-SUB"]    = (args, _) => new TableCellSubCommand(args),
             ["TBL-END"]     = (_, _) => new TableEndCommand()
         };
 

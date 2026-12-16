@@ -28,6 +28,7 @@ public sealed class TableObject {
     public bool RepeatHeader { get; set; }
 
     private TableRow? _currentRow;
+    private TableCell? _lastCell;
     private bool _buildingHeaderSection;
 
     private List<TableRow> CurrentRowCollection => _buildingHeaderSection ? HeaderRows : BodyRows;
@@ -72,7 +73,17 @@ public sealed class TableObject {
         };
 
         _currentRow.Cells.Add(cell);
+        _lastCell = cell;
         return cell;
+    }
+
+    public void SetLastCellSecondary(string text, PdfFont font) {
+        if (_lastCell == null) {
+            return;
+        }
+
+        _lastCell.SecondaryText = text;
+        _lastCell.SecondaryFont = font;
     }
 
     public void AddCaption(string text, PdfFont font) {

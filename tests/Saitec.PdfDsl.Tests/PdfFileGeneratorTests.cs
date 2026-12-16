@@ -3,6 +3,7 @@
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 
 using System.Collections.Generic;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Saitec.PdfDsl.Core;
@@ -41,5 +42,27 @@ public class PdfFileGeneratorTests {
         Assert.Equal((byte)'P', pdfBytes[1]);
         Assert.Equal((byte)'D', pdfBytes[2]);
         Assert.Equal((byte)'F', pdfBytes[3]);
+    }
+
+    [Fact]
+    public async Task GeneratePdfAsync_CellSub_IncludesMainAndSecondaryText() {
+        var generator = new PdfFileGenerator();
+        var dslLines = new List<string> {
+            "TBL-START:10,30,2,2;200,40",
+            "CELL:Camisa azul",
+            "CELL-SUB:Arial,8,italic;REF-1042",
+            "CELL:2",
+            "TBL-END"
+        };
+
+        var pdfBytes = await generator.GeneratePdfAsync(dslLines, CancellationToken.None);
+        var filePath = Path.Combine(Path.GetTempPath(), $"saitec-pdf-{Guid.NewGuid():n}.pdf");
+        await File.WriteAllBytesAsync(filePath, pdfBytes ?? []);
+
+        Assert.NotNull(pdfBytes);
+        var text = Encoding.Latin1.GetString(pdfBytes!);
+        Assert.Contains("(Camisa azul) Tj", text);
+        Assert.Contains("(REF-1042) Tj", text);
+        Assert.Contains("/BaseFont /Helvetica-Oblique", text);
     }
 }

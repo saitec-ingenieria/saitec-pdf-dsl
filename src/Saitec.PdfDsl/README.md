@@ -48,6 +48,7 @@ PdfCommandFactory.Register("MYCMD", (args, cfg) => new MyCustomCommand(args));
 - Cell padding & spacing  
 - Background colors  
 - Captions  
+- Secondary text under the main cell text, with its own font  
 - **Repeating header rows on every new page**  
 
 ### ✔ Pagination  
@@ -127,6 +128,18 @@ CELL:18
 
 TBL-END
 ```
+
+## Cell With Secondary Text
+
+`CELL-SUB` attaches one extra line to the previous cell. It is drawn below the main text and uses its own font. The font tokens match `FONT`: name, optional size, and optional style. The cell alignment applies to both lines, and the current font is left unchanged.
+
+```
+CELL:START:2;Camisa azul
+CELL-SUB:Arial,8,italic;REF-1042
+CELL:2
+```
+
+A later `CELL-SUB` on the same cell replaces the previous secondary text.
 
 ## Footer Example
 

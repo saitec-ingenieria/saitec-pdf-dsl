@@ -22,13 +22,22 @@ public sealed class FontCommand : IPdfCommand {
     }
 
     public void Execute(PdfRenderContext ctx) {
-        ctx.GetOrCreateFont(_key, () => {
+        Resolve(ctx, string.Join(",", _parts));
+        ctx.CurrentFontKey = _key;
+    }
+
+    public static PdfFont Resolve(PdfRenderContext ctx, string spec) {
+        var parts = (spec ?? string.Empty)
+            .Split(',')
+            .Select(x => x.Trim())
+            .ToArray();
+        var key = string.Join(",", parts).ToLowerInvariant();
+
+        return ctx.GetOrCreateFont(key, () => {
             var style = PdfFontStyle.Regular;
 
-            if (_parts.Length > 2)
-            {
-                style = _parts[2].ToLowerInvariant() switch
-                {
+            if (parts.Length > 2) {
+                style = parts[2].ToLowerInvariant() switch {
                     "italic" => PdfFontStyle.Italic,
                     "bold" => PdfFontStyle.Bold,
                     "bold_italic" => PdfFontStyle.Bold | PdfFontStyle.Italic,
@@ -37,16 +46,14 @@ public sealed class FontCommand : IPdfCommand {
                 };
             }
 
-            var size = _parts.Length > 1
-                ? PdfRenderContext.TryParseDouble(_parts[1], 11D)
+            var size = parts.Length > 1
+                ? PdfRenderContext.TryParseDouble(parts[1], 11D)
                 : 11D;
-            var name = _parts.Length > 0 && !string.IsNullOrWhiteSpace(_parts[0])
-                ? _parts[0]
+            var name = parts.Length > 0 && !string.IsNullOrWhiteSpace(parts[0])
+                ? parts[0]
                 : "Arial";
 
             return ctx.Document.Fonts.Add(name, size, style);
         });
-
-        ctx.CurrentFontKey = _key;
     }
 }
