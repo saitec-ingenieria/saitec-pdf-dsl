@@ -3,6 +3,7 @@
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 
 using Saitec.PdfDsl.Core;
+using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -10,23 +11,64 @@ using System.Threading.Tasks;
 namespace Saitec.PdfDsl.Rendering;
 
 public static class PdfExecutor {
-    public static async Task<byte[]> ExecuteAsync(PdfDocumentPlan plan, string? outputFileName, CancellationToken ct) {
+    public static string Execute(PdfDocumentPlan plan)
+    {
         var ctx = new PdfRenderContext(plan.Config);
 
         // run all commands
-        foreach (var cmd in plan.Commands) {
+        foreach (var cmd in plan.Commands)
+        {
             cmd.Execute(ctx);
         }
 
         // footers
-        if (plan.Config is { AddFooter: true, FooterCommands.Count: > 0 }) {
+        if (plan.Config is { AddFooter: true, FooterCommands.Count: > 0 })
+        {
             addFooters(ctx);
         }
 
-        if (!string.IsNullOrWhiteSpace(outputFileName))
+        // file name
+        var fileName = plan.Config.FileName;
+        if (string.IsNullOrWhiteSpace(fileName))
         {
-            await ctx.Document.SaveAsync(outputFileName);
-            return await File.ReadAllBytesAsync(outputFileName, ct);
+            fileName = Path.Combine(AppContext.BaseDirectory, $"file_{DateTime.Now:yyMMddHHmmssfff}_{Guid.NewGuid():n}.pdf");
+        }
+
+        try
+        {
+            ctx.Document.Save(fileName);
+        }
+        catch
+        {
+            var alt = fileName.Replace(".pdf", $"{Guid.NewGuid():n}_.pdf", StringComparison.OrdinalIgnoreCase);
+            ctx.Document.Save(alt);
+            fileName = alt;
+        }
+
+        return fileName;
+    }
+
+    public static async Task<byte[]> ExecuteAsync(PdfDocumentPlan plan, CancellationToken ct)
+    {
+        var ctx = new PdfRenderContext(plan.Config);
+
+        // run all commands
+        foreach (var cmd in plan.Commands)
+        {
+            cmd.Execute(ctx);
+        }
+
+        // footers
+        if (plan.Config is { AddFooter: true, FooterCommands.Count: > 0 })
+        {
+            addFooters(ctx);
+        }
+
+        var fileName = plan.Config.FileName ?? "";
+        if (!string.IsNullOrWhiteSpace(fileName))
+        {
+            await ctx.Document.SaveAsync(fileName);
+            return await File.ReadAllBytesAsync(fileName, ct);
         }
 
         using var ms = new MemoryStream();

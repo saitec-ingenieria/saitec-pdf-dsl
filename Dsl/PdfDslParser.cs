@@ -11,10 +11,10 @@ using Saitec.PdfDsl.Core;
 namespace Saitec.PdfDsl.Dsl;
 
 public static class PdfDslParser {
-    public static PdfDocumentPlan Parse(IEnumerable<string>? rawLines, string? rootImagesPath) {
+    public static PdfDocumentPlan Parse(IEnumerable<string>? rawLines, string? rootImagesPath, string? outputFileName) {
         if (rawLines == null) throw new ArgumentNullException(nameof(rawLines));
 
-        var config = new PdfJobConfig();
+        var config = new PdfJobConfig { FileName = outputFileName };
         var plan = new PdfDocumentPlan { Config = config };
 
         // First: replace generic vars
@@ -68,10 +68,10 @@ public static class PdfDslParser {
         var value = settings.Length > 1 ? settings[1] : string.Empty;
 
         switch (key) {
-            //case "FILENAME":
-            //case "PrintFileName":
-            //    config.FileName = value;
-            //    break;
+            case "FILENAME":
+            case "PrintFileName":
+                config.FileName = value;
+                break;
 
             case "LANDSCAPE":
                 config.IsLandscape = true;

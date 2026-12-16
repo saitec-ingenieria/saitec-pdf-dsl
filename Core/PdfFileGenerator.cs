@@ -20,18 +20,40 @@ public record PdfFileGeneratorOptions {
 };
 
 [PublicAPI]
-public class PdfFileGenerator(PdfFileGeneratorOptions? options = null) {
-    //private readonly string _basePath;
+public class PdfFileGenerator {
+    private readonly PdfFileGeneratorOptions? _options;
 
-    //public PdfFileGenerator(string basePath) {
-    //    _basePath = basePath;
-    //    Directory.CreateDirectory(_basePath);
-    //}
+    public PdfFileGenerator(PdfFileGeneratorOptions? options = null) {
+        _options = options;
+    }
 
-    public async Task<byte[]?> GeneratePdf(List<string> contentList, CancellationToken ct) {
+    public PdfFileGenerator(string basePath) {
+        _options = new PdfFileGeneratorOptions{
+            OutputFileName = null,
+            LogPath = Path.Combine(basePath, "tmp"),
+            RootImagesPath = Path.Combine(basePath, "images")
+        };
+    }
+
+    public string? GeneratePdf(List<string> contentList)
+    {
+        try
+        {
+            var plan = PdfDslParser.Parse(contentList, _options?.RootImagesPath, _options?.OutputFileName);
+            return PdfExecutor.Execute(plan);
+        }
+        catch (Exception ex)
+        {
+            logPdfGenerationError(ex, contentList);
+            return null;
+        }
+    }
+
+
+    public async Task<byte[]?> GeneratePdfAsync(List<string> contentList, CancellationToken ct) {
         try {
-            var plan = PdfDslParser.Parse(contentList, options?.RootImagesPath);
-            return await PdfExecutor.ExecuteAsync(plan, options?.OutputFileName, ct);
+            var plan = PdfDslParser.Parse(contentList, _options?.RootImagesPath, _options?.OutputFileName);
+            return await PdfExecutor.ExecuteAsync(plan, ct);
         } catch (Exception ex) {
             logPdfGenerationError(ex, contentList);
             return null;
@@ -39,11 +61,11 @@ public class PdfFileGenerator(PdfFileGeneratorOptions? options = null) {
     }
 
     private void logPdfGenerationError(Exception ex, IEnumerable<string> contentList) {
-        if (string.IsNullOrWhiteSpace(options?.LogPath)) {
+        if (string.IsNullOrWhiteSpace(_options?.LogPath)) {
             return;
         }
 
-        var tmpDir = Path.Combine(options?.LogPath ?? Path.GetTempPath(), "tmp");
+        var tmpDir = Path.Combine(_options?.LogPath ?? Path.GetTempPath(), "tmp");
         Directory.CreateDirectory(tmpDir);
         var filePath = Path.Combine(tmpDir, $"ERROR_PDF_GENERATOR_{DateTime.Now:yyMMddHHmmssfff}_{Guid.NewGuid():n}.txt");
         try {
