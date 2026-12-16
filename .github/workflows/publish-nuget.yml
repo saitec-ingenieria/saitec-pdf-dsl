@@ -31,11 +31,7 @@ jobs:
         run: dotnet restore "$PROJECT_PATH"
 
       - name: Build
-        run: >
-          dotnet build "$PROJECT_PATH"
-          --configuration Release
-          --no-restore
-          -p:Version=$PACKAGE_VERSION
+        run: dotnet build "$PROJECT_PATH" --configuration Release --no-restore -p:Version=$PACKAGE_VERSION
 
       - name: Pack
         run: dotnet pack "$PROJECT_PATH" --configuration Release --no-build --no-restore -p:PackageVersion=$PACKAGE_VERSION --output ./artifacts
