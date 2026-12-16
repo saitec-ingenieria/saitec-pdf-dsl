@@ -28,7 +28,11 @@ internal static class WinAnsiEncoding {
         return builder.ToString();
     }
 
-    private static byte Map(char ch) {
+    internal static byte Map(char ch) {
+        if (ch == '\u20AC') {
+            return 128;
+        }
+
         if (ch <= 0x7F || (ch >= 0xA0 && ch <= 0xFF)) {
             return (byte)ch;
         }

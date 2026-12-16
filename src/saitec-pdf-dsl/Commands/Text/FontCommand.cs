@@ -3,8 +3,7 @@
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 
 using System.Linq;
-using PdfSharp.Drawing;
-
+using Saitec.Pdf.Fonts;
 using Saitec.PdfDsl.Commands.Common;
 using Saitec.PdfDsl.Rendering;
 
@@ -24,16 +23,16 @@ public sealed class FontCommand : IPdfCommand {
 
     public void Execute(PdfRenderContext ctx) {
         ctx.GetOrCreateFont(_key, () => {
-            var style = XFontStyleEx.Regular;
+            var style = PdfFontStyle.Regular;
 
             if (_parts.Length > 2)
             {
                 style = _parts[2].ToLowerInvariant() switch
                 {
-                    "italic" => XFontStyleEx.Italic,
-                    "bold" => XFontStyleEx.Bold,
-                    "bold_italic" => XFontStyleEx.BoldItalic,
-                    "bold_underline" => XFontStyleEx.Bold | XFontStyleEx.Underline,
+                    "italic" => PdfFontStyle.Italic,
+                    "bold" => PdfFontStyle.Bold,
+                    "bold_italic" => PdfFontStyle.Bold | PdfFontStyle.Italic,
+                    "bold_underline" => PdfFontStyle.Bold | PdfFontStyle.Underline,
                     _ => style
                 };
             }
@@ -45,7 +44,7 @@ public sealed class FontCommand : IPdfCommand {
                 ? _parts[0]
                 : "Arial";
 
-            return new XFont(name, size, style);
+            return ctx.Document.Fonts.Add(name, size, style);
         });
 
         ctx.CurrentFontKey = _key;

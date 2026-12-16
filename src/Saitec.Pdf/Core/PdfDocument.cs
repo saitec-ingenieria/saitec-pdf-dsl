@@ -15,6 +15,8 @@ public sealed class PdfDocument : IDisposable {
 
     public PdfFontCollection Fonts { get; } = new();
 
+    public int PageCount => _pages.Count;
+
     public PdfPage AddPage(PageSize size) {
         ThrowIfDisposed();
         if (size.Width <= 0 || size.Height <= 0 || double.IsNaN(size.Width) || double.IsNaN(size.Height)) {

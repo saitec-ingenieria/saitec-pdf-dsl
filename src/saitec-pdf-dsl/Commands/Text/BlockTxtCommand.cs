@@ -4,8 +4,6 @@
 
 using System;
 using System.Linq;
-using PdfSharp.Drawing;
-
 using Saitec.PdfDsl.Commands.Common;
 using Saitec.PdfDsl.Rendering;
 
@@ -62,11 +60,11 @@ public sealed class BlockTxtCommand : IPdfCommand {
 
         foreach (var word in words) {
             var tempLine = (line + word + " ").TrimStart();
-            var width = ctx.Gfx.MeasureString(tempLine, font).Width;
+            var width = font.MeasureWidth(tempLine);
 
             // Note: original code compared width with maxWidth directly, without FactorX.
             if (width > _maxWidth && !string.IsNullOrEmpty(line)) {
-                ctx.Gfx.DrawString(line, font, XBrushes.Black, _x, ctx.Y);
+                ctx.Canvas.DrawText(line, font, _x, ctx.Y);
                 ctx.Y += font.Height;
                 line = word + " ";
             } else {
@@ -76,7 +74,7 @@ public sealed class BlockTxtCommand : IPdfCommand {
 
         line = line.TrimEnd();
         if (!string.IsNullOrEmpty(line)) {
-            ctx.Gfx.DrawString(line, font, XBrushes.Black, _x, ctx.Y);
+            ctx.Canvas.DrawText(line, font, _x, ctx.Y);
         }
     }
 }

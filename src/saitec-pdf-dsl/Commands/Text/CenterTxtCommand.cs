@@ -5,8 +5,6 @@
 using System;
 using System.Globalization;
 using System.Linq;
-using PdfSharp.Drawing;
-
 using Saitec.PdfDsl.Commands.Common;
 using Saitec.PdfDsl.Rendering;
 
@@ -38,10 +36,10 @@ public sealed class CenterTxtCommand : IPdfCommand {
 
         var font = ctx.CurrentFont;
         ctx.NextY(_rawY);
-        var size = ctx.Gfx.MeasureString(text, font);
-        ctx.Y += size.Height;
+        var width = font.MeasureWidth(text);
+        ctx.Y += font.Height;
 
-        var xPos = Math.Max(0, _x - size.Width / 2);
-        ctx.Gfx.DrawString(text, font, XBrushes.Black, xPos, ctx.Y);
+        var xPos = Math.Max(0, _x - width / 2);
+        ctx.Canvas.DrawText(text, font, xPos, ctx.Y);
     }
 }

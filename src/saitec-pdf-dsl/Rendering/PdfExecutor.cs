@@ -44,6 +44,10 @@ public static class PdfExecutor {
             ctx.Document.Save(alt);
             fileName = alt;
         }
+        finally
+        {
+            ctx.Document.Dispose();
+        }
 
         return fileName;
     }
@@ -64,21 +68,25 @@ public static class PdfExecutor {
             addFooters(ctx);
         }
 
+        ct.ThrowIfCancellationRequested();
         var fileName = plan.Config.FileName ?? "";
-        if (!string.IsNullOrWhiteSpace(fileName))
-        {
-            await ctx.Document.SaveAsync(fileName);
-            return await File.ReadAllBytesAsync(fileName, ct);
-        }
+        try {
+            if (!string.IsNullOrWhiteSpace(fileName))
+            {
+                ctx.Document.Save(fileName);
+                return await File.ReadAllBytesAsync(fileName, ct);
+            }
 
-        using var ms = new MemoryStream();
-        await ctx.Document.SaveAsync(ms);
-        return ms.ToArray();
+            using var ms = new MemoryStream();
+            ctx.Document.Save(ms);
+            return ms.ToArray();
+        } finally {
+            ctx.Document.Dispose();
+        }
     }
 
     private static void addFooters(PdfRenderContext ctx) {
-        var doc = ctx.Document;
-        var totalPages = doc.PageCount;
+        var totalPages = ctx.Document.PageCount;
         //var templates = ctx.FooterTemplate;
         var footerCommands = ctx.Config.FooterCommands;
 

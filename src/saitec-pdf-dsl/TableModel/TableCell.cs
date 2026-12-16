@@ -4,8 +4,7 @@
 
 using System;
 using System.Collections.Generic;
-using PdfSharp.Drawing;
-
+using Saitec.Pdf.Fonts;
 using Saitec.PdfDsl.Primitives;
 using Saitec.PdfDsl.Rendering;
 
@@ -21,7 +20,7 @@ public sealed class TableCell {
     public double Spacing { get; set; }
     public double Padding { get; set; }
     public TextAlign Align { get; set; }
-    public XFont Font { get; set; } = null!;
+    public PdfFont Font { get; set; } = null!;
     public string? BackgroundColor { get; set; }
     public int ColSpan { get; set; } = 1;
     public bool IsCaption { get; set; }

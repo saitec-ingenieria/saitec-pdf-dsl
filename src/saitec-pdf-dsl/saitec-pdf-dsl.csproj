@@ -17,7 +17,7 @@
 		<PackageTags>Saitec Pdf Dsl;Pdf Generator;Pdf;Pdf Dsl;</PackageTags>
 		<Copyright>Saitec Ingenieria S.A.S. Colombia</Copyright>
 		<Description>
-			PdfDsl is a lightweight DSL-based PDF generation engine built on top of PdfSharp.
+			PdfDsl is a lightweight DSL-based PDF generation engine.
 			It lets you describe pages, text, images, lines and tables using a simple text command language, which is rendered into a PDF document.
 		</Description>
 		<PackageReleaseNotes>
@@ -27,7 +27,10 @@
 
 	<ItemGroup>
 		<PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
-		<PackageReference Include="PDFsharp" Version="6.5.1" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Saitec.Pdf\Saitec.Pdf.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

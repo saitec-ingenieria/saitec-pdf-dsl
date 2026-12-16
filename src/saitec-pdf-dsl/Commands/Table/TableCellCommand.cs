@@ -68,7 +68,7 @@ public sealed class TableCellCommand : IPdfCommand {
             }
 
             if (settingsParts.Length >= 3 && !string.IsNullOrEmpty(settingsParts[2])) {
-                bgColor = settingsParts[2];
+                bgColor = string.Join(":", settingsParts.Skip(2));
             }
         }
 

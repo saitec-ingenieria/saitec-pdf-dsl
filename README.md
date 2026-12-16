@@ -4,7 +4,7 @@
 # Saitec.PdfDsl
 
 **Saitec.PdfDsl** is a lightweight, extensible **domain-specific language (DSL)** designed to generate PDF documents using simple text instructions.  
-It is built on top of **PdfSharp**, offering a clean abstraction between *what* is described (the DSL) and *how* it is rendered (PdfSharp drawing engine).
+It renders those instructions with **Saitec.Pdf**, keeping a clean split between *what* is described (the DSL) and *how* it is drawn.
 
 This library is ideal for creating printable documents such as:
 

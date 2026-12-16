@@ -22,6 +22,9 @@ public readonly struct PdfColor {
     internal string ToStrokeOperator() =>
         string.Format(CultureInfo.InvariantCulture, "{0} {1} {2} RG", Channel(R), Channel(G), Channel(B));
 
+    internal string ToFillOperator() =>
+        string.Format(CultureInfo.InvariantCulture, "{0} {1} {2} rg", Channel(R), Channel(G), Channel(B));
+
     private static string Channel(byte value) =>
         (value / 255d).ToString("0.###", CultureInfo.InvariantCulture);
 }

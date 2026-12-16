@@ -5,6 +5,8 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using Saitec.Pdf.Fonts;
+using Saitec.Pdf.Images;
 using Saitec.Pdf.Serialization;
 
 namespace Saitec.Pdf.Core;
@@ -17,23 +19,62 @@ internal static class PdfWriter {
         objects.Add(catalog);
         objects.Add(pages);
 
-        PdfDictionary? font = null;
+        var allFonts = new List<PdfFont>();
+        var allImages = new List<PdfImage>();
         foreach (var page in document.Pages) {
-            if (!page.Canvas.HasText) {
+            page.Canvas.Collect(allFonts, allImages);
+        }
+
+        var fontDictionaries = new Dictionary<string, PdfDictionary>();
+        var fontNames = new Dictionary<string, string>();
+        foreach (var font in allFonts) {
+            if (fontNames.ContainsKey(font.BaseFontName)) {
+                font.ResourceName = fontNames[font.BaseFontName];
                 continue;
             }
 
-            font = new PdfDictionary();
-            font.SetName("Type", "Font");
-            font.SetName("Subtype", "Type1");
-            font.SetName("BaseFont", "Helvetica");
-            font.SetName("Encoding", "WinAnsiEncoding");
-            objects.Add(font);
-            break;
+            var resourceName = "F" + (fontNames.Count + 1);
+            fontNames.Add(font.BaseFontName, resourceName);
+            font.ResourceName = resourceName;
+
+            var fontDictionary = new PdfDictionary();
+            fontDictionary.SetName("Type", "Font");
+            fontDictionary.SetName("Subtype", "Type1");
+            fontDictionary.SetName("BaseFont", font.BaseFontName);
+            fontDictionary.SetName("Encoding", "WinAnsiEncoding");
+            fontDictionaries.Add(font.BaseFontName, fontDictionary);
+            objects.Add(fontDictionary);
+        }
+
+        var imageDictionaries = new Dictionary<PdfImage, PdfStream>();
+        var seenImages = new HashSet<PdfImage>();
+        foreach (var image in allImages) {
+            if (!seenImages.Add(image)) {
+                continue;
+            }
+
+            image.ResourceName = "Im" + seenImages.Count;
+            var imageStream = new PdfStream(image.Data);
+            imageStream.SetName("Type", "XObject");
+            imageStream.SetName("Subtype", "Image");
+            imageStream.SetNumber("Width", image.Width);
+            imageStream.SetNumber("Height", image.Height);
+            imageStream.SetName("ColorSpace", image.ColorSpace);
+            imageStream.SetNumber("BitsPerComponent", 8);
+            if (!string.IsNullOrEmpty(image.Filter)) {
+                imageStream.SetName("Filter", image.Filter);
+            }
+
+            imageDictionaries.Add(image, imageStream);
+            objects.Add(imageStream);
         }
 
         var pageDictionaries = new List<PdfDictionary>();
         foreach (var page in document.Pages) {
+            var pageFonts = new List<PdfFont>();
+            var pageImages = new List<PdfImage>();
+            page.Canvas.Collect(pageFonts, pageImages);
+
             var pageDictionary = new PdfDictionary();
             var content = new PdfStream(page.Canvas.BuildContent(page.Size));
             objects.Add(pageDictionary);
@@ -47,11 +88,38 @@ internal static class PdfWriter {
                 "[0 0 " + PdfNumbers.Format(page.Size.Width) + " " + PdfNumbers.Format(page.Size.Height) + "]");
             pageDictionary.SetReference("Contents", content);
 
-            if (font != null && page.Canvas.HasText) {
+            PdfDictionary? resources = null;
+            if (pageFonts.Count > 0) {
                 var fonts = new PdfDictionary();
-                fonts.SetReference("F1", font);
-                var resources = new PdfDictionary();
+                var added = new HashSet<string>();
+                foreach (var font in pageFonts) {
+                    if (!added.Add(font.ResourceName)) {
+                        continue;
+                    }
+
+                    fonts.SetReference(font.ResourceName, fontDictionaries[font.BaseFontName]);
+                }
+
+                resources = new PdfDictionary();
                 resources.SetDictionary("Font", fonts);
+            }
+
+            if (pageImages.Count > 0) {
+                var xObjects = new PdfDictionary();
+                var added = new HashSet<PdfImage>();
+                foreach (var image in pageImages) {
+                    if (!added.Add(image)) {
+                        continue;
+                    }
+
+                    xObjects.SetReference(image.ResourceName, imageDictionaries[image]);
+                }
+
+                resources ??= new PdfDictionary();
+                resources.SetDictionary("XObject", xObjects);
+            }
+
+            if (resources != null) {
                 pageDictionary.SetDictionary("Resources", resources);
             }
         }

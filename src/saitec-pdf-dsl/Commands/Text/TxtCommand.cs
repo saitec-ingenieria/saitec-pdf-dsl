@@ -4,8 +4,6 @@
 
 using System.Globalization;
 using System.Linq;
-using PdfSharp.Drawing;
-
 using Saitec.PdfDsl.Commands.Common;
 using Saitec.PdfDsl.Rendering;
 
@@ -38,8 +36,7 @@ public sealed class TxtCommand : IPdfCommand {
 
         var font = ctx.CurrentFont;
         ctx.NextY(_rawY);
-        var size = ctx.Gfx.MeasureString(text, font);
-        ctx.Y += size.Height;
-        ctx.Gfx.DrawString(text, font, XBrushes.Black, _x, ctx.Y);
+        ctx.Y += font.Height;
+        ctx.Canvas.DrawText(text, font, _x, ctx.Y);
     }
 }

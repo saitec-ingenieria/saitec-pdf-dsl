@@ -4,8 +4,9 @@
 
 using System;
 using System.IO;
-using PdfSharp.Drawing;
-
+using Saitec.Pdf.Fonts;
+using Saitec.Pdf.Graphics;
+using Saitec.Pdf.Images;
 using Saitec.PdfDsl.Commands.Common;
 using Saitec.PdfDsl.Rendering;
 
@@ -66,23 +67,35 @@ public sealed class ImageCommand : IPdfCommand {
         var drawHeight = imgHeight * PdfRenderContext.FactorY * resize;
 
         if (!File.Exists(_path)) {
-            // Log or handle missing image file
-            ctx.Gfx.DrawString($"Image not found: {_path}", new XFont("Arial", 8, XFontStyleEx.Italic), XBrushes.Red,
-                drawX, drawY);
+            DrawImageError(ctx, $"Image not found: {_path}", drawX, drawY);
             return;
         }
 
         try {
-            using var xImage = XImage.FromFile(_path);
-            ctx.Gfx.DrawImage(
-                xImage,
-                drawX,
-                drawY,
-                drawWidth,
-                drawHeight
-            );
-        } catch(Exception ex) {
-            ctx.Gfx.DrawString($"Error imagen {_path} {ex}", new XFont("Arial", 8, XFontStyleEx.Italic), XBrushes.Red, drawX, drawY);
+            using var stream = File.OpenRead(_path);
+            var image = DecodeImage(_path, stream);
+            ctx.Canvas.DrawImage(image, drawX, drawY, drawWidth, drawHeight);
+        } catch (Exception ex) {
+            DrawImageError(ctx, $"Error imagen {_path} {ex}", drawX, drawY);
         }
+    }
+
+    private static PdfImage DecodeImage(string path, Stream stream) {
+        var extension = Path.GetExtension(path);
+        if (extension.Equals(".png", StringComparison.OrdinalIgnoreCase)) {
+            return new PngDecoder().Decode(stream);
+        }
+
+        if (extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase)) {
+            return new JpegDecoder().Decode(stream);
+        }
+
+        throw new NotSupportedException("Only JPEG and PNG images are supported.");
+    }
+
+    private static void DrawImageError(PdfRenderContext ctx, string message, double x, double y) {
+        var font = ctx.Document.Fonts.Add("Arial", 8, PdfFontStyle.Italic);
+        ctx.Canvas.DrawText(message, font, x, y, Colors.Red);
     }
 }

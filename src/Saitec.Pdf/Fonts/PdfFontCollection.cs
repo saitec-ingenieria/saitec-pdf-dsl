@@ -10,17 +10,19 @@ namespace Saitec.Pdf.Fonts;
 public sealed class PdfFontCollection {
     private readonly List<PdfFont> _fonts = new();
 
-    public PdfFont Add(string fontFilePath, double size) {
-        if (string.IsNullOrWhiteSpace(fontFilePath)) {
-            throw new ArgumentException("Font file path is required.", nameof(fontFilePath));
+    public PdfFont Add(string familyOrFile, double size) =>
+        Add(familyOrFile, size, PdfFontStyle.Regular);
+
+    public PdfFont Add(string familyOrFile, double size, PdfFontStyle style) {
+        if (string.IsNullOrWhiteSpace(familyOrFile)) {
+            throw new ArgumentException("Font family or file path is required.", nameof(familyOrFile));
         }
 
         if (size <= 0 || double.IsNaN(size)) {
             throw new ArgumentOutOfRangeException(nameof(size));
         }
 
-        // The file is stored for a later TrueType reader. Text is drawn with Helvetica for now.
-        var font = new PdfFont(fontFilePath, size);
+        var font = new PdfFont(familyOrFile, size, style);
         _fonts.Add(font);
         return font;
     }

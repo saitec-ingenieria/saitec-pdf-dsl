@@ -5,8 +5,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using PdfSharp.Drawing;
-
+using Saitec.Pdf.Fonts;
 using Saitec.PdfDsl.Primitives;
 using Saitec.PdfDsl.Rendering;
 
@@ -44,7 +43,7 @@ public sealed class TableObject {
         _currentRow = null;
     }
     
-    public TableCell AddCell(string text, XFont font, TextAlign align = TextAlign.Default, int colSpan = 1) {
+    public TableCell AddCell(string text, PdfFont font, TextAlign align = TextAlign.Default, int colSpan = 1) {
         if (ColumnWidths is null || ColumnWidths.Length == 0) {
             throw new InvalidOperationException("Table has no defined columns (ColumnWidths is empty).");
         }
@@ -76,7 +75,7 @@ public sealed class TableObject {
         return cell;
     }
 
-    public void AddCaption(string text, XFont font) {
+    public void AddCaption(string text, PdfFont font) {
         var cell = AddCell(text, font, TextAlign.Center);
         cell.IsCaption = true;
 

@@ -2,8 +2,7 @@
 // Copyright (c) 2025 Saitec Ingeniería S.A.S., Colombia
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 
-using PdfSharp.Drawing;
-
+using Saitec.Pdf.Graphics;
 using Saitec.PdfDsl.Commands.Common;
 using Saitec.PdfDsl.Rendering;
 
@@ -34,6 +33,6 @@ public sealed class LineCommand : IPdfCommand {
         var yi = ctx.NextY(_y1Token);
         var yf = ctx.NextY(_y2Token);
 
-        ctx.Gfx.DrawLine(XPens.Black, _xi, yi, _xf, yf);
+        ctx.Canvas.DrawLine(_xi, yi, _xf, yf, Colors.Black);
     }
 }

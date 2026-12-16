@@ -13,12 +13,11 @@ public sealed class TableEndCommand : IPdfCommand {
 
         var table = ctx.CurrentTable;
         var printCtx = new PdfPrintContext(
-            ctx.CurrentPage,
-            ctx.Gfx,
+            ctx.Canvas,
             ctx.CurrentFont,
             () => {
-                var page = ctx.CreatePage();
-                return (page, ctx.Gfx, ctx.Config.MarginTop);
+                ctx.CreatePage();
+                return (ctx.Canvas, ctx.Config.MarginTop);
             },
             ctx.IsValidHeight
         );

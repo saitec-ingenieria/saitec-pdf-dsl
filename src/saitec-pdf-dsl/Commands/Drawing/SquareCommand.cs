@@ -2,8 +2,7 @@
 // Copyright (c) 2025 Saitec Ingeniería S.A.S., Colombia
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 
-using PdfSharp.Drawing;
-
+using Saitec.Pdf.Graphics;
 using Saitec.PdfDsl.Commands.Common;
 using Saitec.PdfDsl.Rendering;
 
@@ -38,9 +37,9 @@ public sealed class SquareCommand : IPdfCommand {
     public void Execute(PdfRenderContext ctx) {
         var yi = ctx.NextY(_rawY);
 
-        var pen = ctx.ResolvePen(_penName, XPens.Black);
-        var brush = ctx.ResolveBrush(_brushName, XBrushes.LightGray);
+        var pen = ctx.ResolvePen(_penName, Colors.Black);
+        var brush = ctx.ResolveBrush(_brushName, Colors.LightGray);
 
-        ctx.Gfx.DrawRectangle(pen, brush, _x, yi, _w, _h);
+        ctx.Canvas.DrawRectangle(_x, yi, _w, _h, pen, brush);
     }
 }

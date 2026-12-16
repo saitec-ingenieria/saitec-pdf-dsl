@@ -5,19 +5,11 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using PdfSharp;
-using PdfSharp.Fonts;
 using Saitec.PdfDsl.Core;
 
 namespace Saitec.PdfDsl.Tests;
 
 public class PdfFileGeneratorTests {
-    static PdfFileGeneratorTests() {
-        // PDFsharp 6.5 throws unless an AGPL or commercial license is loaded first.
-        PdfSharpLicense.SetAgplLicense();
-        GlobalFontSettings.UseWindowsFontsUnderWindows = true;
-    }
-
     [Fact]
     public async Task GeneratePdfAsync_WithoutOptions_ReturnsBasicPdf() {
         var generator = new PdfFileGenerator();
@@ -38,6 +30,9 @@ public class PdfFileGeneratorTests {
         };
 
         var pdfBytes = await generator.GeneratePdfAsync(dslLines, CancellationToken.None);
+
+        var filePath = Path.Combine(Path.GetTempPath(), $"saitec-pdf-{Guid.NewGuid():n}.pdf");
+        await File.WriteAllBytesAsync(filePath, pdfBytes ?? []);
 
         Assert.NotNull(pdfBytes);
         Assert.True(pdfBytes!.Length >= 4);

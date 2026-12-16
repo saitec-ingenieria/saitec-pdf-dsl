@@ -5,10 +5,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
-using PdfSharp.Drawing;
-using PdfSharp.Pdf;
-
+using Saitec.Pdf.Core;
+using Saitec.Pdf.Fonts;
+using Saitec.Pdf.Graphics;
 using Saitec.PdfDsl.Core;
 using Saitec.PdfDsl.TableModel;
 
@@ -18,88 +17,74 @@ public sealed class PdfRenderContext {
     public const double FactorX = 0.74;
     public const double FactorY = 0.74;
 
+    private readonly List<PdfPage> _pages = new();
+
     public PdfRenderContext(PdfJobConfig config) {
         Config = config;
-        Document = new PdfDocument {
-            Info = { Title = "Generado por SAITEC-PDF-GENERATOR" }
-        };
+        Document = new PdfDocument();
+        Fonts = new Dictionary<string, PdfFont>(StringComparer.OrdinalIgnoreCase);
 
-        Fonts = new Dictionary<string, XFont>(StringComparer.OrdinalIgnoreCase);
-        GraphicsPerPage = [];
-        //FooterTemplate = config.FooterTemplate;
-
-        // default font
         const string defaultKey = "arial,11,bold";
-        Fonts[defaultKey] = new XFont("Arial", 11, XFontStyleEx.Regular);
+        Fonts[defaultKey] = Document.Fonts.Add("Arial", 11, PdfFontStyle.Regular);
         CurrentFontKey = defaultKey;
 
-        CreatePage(); // first page
+        CreatePage();
     }
 
     public PdfJobConfig Config { get; }
     public PdfDocument Document { get; }
     public PdfPage CurrentPage { get; private set; } = null!;
-    public XGraphics Gfx { get; private set; } = null!;
-    public List<XGraphics> GraphicsPerPage { get; }
-    public Dictionary<string, XFont> Fonts { get; }
+    public PdfCanvas Canvas { get; private set; } = null!;
+    public Dictionary<string, PdfFont> Fonts { get; }
     public string CurrentFontKey { get; set; }
     public double Y { get; set; }
     public int CurrentPageIndex { get; private set; }
     public int TotalPages { get; internal set; }
-    
+
     public TableObject? CurrentTable { get; set; }
 
-    //public List<string> FooterTemplate { get; }
+    public PdfFont CurrentFont => Fonts[CurrentFontKey];
 
-    public XFont CurrentFont => Fonts[CurrentFontKey];
-
-    public XFont GetOrCreateFont(string key, Func<XFont> factory) {
+    public PdfFont GetOrCreateFont(string key, Func<PdfFont> factory) {
         if (Fonts.TryGetValue(key, out var font)) {
             return font;
         }
+
         font = factory();
         Fonts[key] = font;
         return font;
     }
 
     public void SwitchToPage(int pageIndex) {
-        if (pageIndex < 0 || pageIndex >= Document.PageCount) {
+        if (pageIndex < 0 || pageIndex >= _pages.Count) {
             throw new ArgumentOutOfRangeException(nameof(pageIndex));
         }
 
         CurrentPageIndex = pageIndex;
-        CurrentPage = Document.Pages[pageIndex];
-        Gfx = GraphicsPerPage[pageIndex];
-
-        // You can decide initial Y for footer here;
-        // often you start from 0 and footer commands use BOTTOM-x tokens.
+        CurrentPage = _pages[pageIndex];
+        Canvas = CurrentPage.Canvas;
         Y = 0;
     }
 
     public PdfPage CreatePage(bool? forceLandscape = null) {
-        var page = Document.AddPage();
-
-        if (Config is { PageWidthCm: > 0, PageHeightCm: > 0 }) {
-            page.Width = XUnit.FromCentimeter(Config.PageWidthCm);
-            page.Height = XUnit.FromCentimeter(Config.PageHeightCm);
-        } else {
-            page.Size = PdfSharp.PageSize.Letter;
-        }
+        var size = Config is { PageWidthCm: > 0, PageHeightCm: > 0 }
+            ? PageSize.FromCentimeters(Config.PageWidthCm, Config.PageHeightCm)
+            : PageSize.Letter;
 
         if (forceLandscape ?? Config.IsLandscape) {
-            page.Orientation = PdfSharp.PageOrientation.Landscape;
+            size = size.Landscape();
         }
 
+        var page = Document.AddPage(size);
+        _pages.Add(page);
         CurrentPage = page;
-        Gfx = XGraphics.FromPdfPage(page);
-        GraphicsPerPage.Add(Gfx);
-        Y = 0; // reset Y for new page
-
+        Canvas = page.Canvas;
+        Y = 0;
         return page;
     }
 
     public bool IsValidHeight(double y) =>
-        Gfx.PageSize.Height - Config.MarginBottom > y;
+        CurrentPage.Size.Height - Config.MarginBottom > y;
 
     public static double TryParseDouble(string s, double def = 0) =>
         double.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out var v) ? v : def;
@@ -115,46 +100,19 @@ public sealed class PdfRenderContext {
         return Y;
     }
 
-    public XBrush ResolveBrush(string? name, XBrush @default) {
+    public PdfColor ResolveBrush(string? name, PdfColor fallback) {
         if (string.IsNullOrWhiteSpace(name)) {
-            return @default;
+            return fallback;
         }
 
-        if (name.StartsWith("RGB:", StringComparison.OrdinalIgnoreCase)) {
-            var rgbPart = name[4..];
-            var components = rgbPart
-                .Split(';', StringSplitOptions.RemoveEmptyEntries);
-
-            if (components.Length != 3
-                || !int.TryParse(components[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var r)
-                || !int.TryParse(components[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var g)
-                || !int.TryParse(components[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out var b)) {
-                return @default;
-            }
-            
-            // Clamp 0–255 just in case
-            r = Math.Clamp(r, 0, 255);
-            g = Math.Clamp(g, 0, 255);
-            b = Math.Clamp(b, 0, 255);
-
-            var color = XColor.FromArgb(r, g, b);
-            return new XSolidBrush(color);
-        }
-        
-        var prop = typeof(XBrushes)
-            .GetProperties()
-            .FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
-
-        return prop?.GetValue(null) as XBrush ?? @default;
+        return Colors.TryParse(name, out var color) ? color : fallback;
     }
 
-    public XPen ResolvePen(string? name, XPen @default) {
-        if (string.IsNullOrWhiteSpace(name)) return @default;
+    public PdfColor ResolvePen(string? name, PdfColor fallback) {
+        if (string.IsNullOrWhiteSpace(name)) {
+            return fallback;
+        }
 
-        var prop = typeof(XPens)
-            .GetProperties()
-            .FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
-
-        return prop?.GetValue(null) as XPen ?? @default;
+        return Colors.TryParse(name, out var color) ? color : fallback;
     }
 }
