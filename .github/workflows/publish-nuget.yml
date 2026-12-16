@@ -38,13 +38,7 @@ jobs:
           -p:Version=$PACKAGE_VERSION
 
       - name: Pack
-        run: >
-          dotnet pack "$PROJECT_PATH"
-          --configuration Release
-          --no-build
-          --no-restore
-          -p:PackageVersion=$PACKAGE_VERSION
-          --output ./artifacts
+        run: dotnet pack "$PROJECT_PATH" --configuration Release --no-build --no-restore -p:PackageVersion=$PACKAGE_VERSION --output ./artifacts
 
       - name: Publish to NuGet
         run: >
