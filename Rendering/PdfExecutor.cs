@@ -2,14 +2,15 @@
 // Copyright (c) 2025 Saitec Ingeniería S.A.S., Colombia
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 
-using System;
-using System.IO;
 using Saitec.PdfDsl.Core;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Saitec.PdfDsl.Rendering;
 
 public static class PdfExecutor {
-    public static string Execute(PdfDocumentPlan plan) {
+    public static async Task<byte[]> ExecuteAsync(PdfDocumentPlan plan, string? outputFileName, CancellationToken ct) {
         var ctx = new PdfRenderContext(plan.Config);
 
         // run all commands
@@ -22,23 +23,15 @@ public static class PdfExecutor {
             addFooters(ctx);
         }
 
-        // file name
-        var fileName = plan.Config.FileName;
-        if (string.IsNullOrWhiteSpace(fileName)) {
-            fileName = Path.Combine(
-                plan.Config.BasePath,
-                $"file_{DateTime.Now:yyMMddHHmmssfff}_{Guid.NewGuid():n}.pdf");
+        if (!string.IsNullOrWhiteSpace(outputFileName))
+        {
+            await ctx.Document.SaveAsync(outputFileName);
+            return await File.ReadAllBytesAsync(outputFileName, ct);
         }
 
-        try {
-            ctx.Document.Save(fileName);
-        } catch {
-            var alt = fileName.Replace(".pdf", $"{Guid.NewGuid():n}_.pdf", StringComparison.OrdinalIgnoreCase);
-            ctx.Document.Save(alt);
-            fileName = alt;
-        }
-
-        return fileName;
+        using var ms = new MemoryStream();
+        await ctx.Document.SaveAsync(ms);
+        return ms.ToArray();
     }
 
     private static void addFooters(PdfRenderContext ctx) {

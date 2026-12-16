@@ -2,28 +2,36 @@
 // Copyright (c) 2025 Saitec Ingeniería S.A.S., Colombia
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 
-using System;
-using System.Collections.Generic;
-using System.IO;
 using JetBrains.Annotations;
 using Saitec.PdfDsl.Dsl;
 using Saitec.PdfDsl.Rendering;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Saitec.PdfDsl.Core;
 
+public record PdfFileGeneratorOptions {
+    public string? LogPath { get; set; }
+    public string? RootImagesPath { get; set; }
+    public string? OutputFileName { get; set; }
+};
+
 [PublicAPI]
-public class PdfFileGenerator {
-    private readonly string _basePath;
+public class PdfFileGenerator(PdfFileGeneratorOptions? options = null) {
+    //private readonly string _basePath;
 
-    public PdfFileGenerator(string basePath) {
-        _basePath = basePath;
-        Directory.CreateDirectory(_basePath);
-    }
+    //public PdfFileGenerator(string basePath) {
+    //    _basePath = basePath;
+    //    Directory.CreateDirectory(_basePath);
+    //}
 
-    public string? GeneratePdf(List<string> contentList) {
+    public async Task<byte[]?> GeneratePdf(List<string> contentList, CancellationToken ct) {
         try {
-            var plan = PdfDslParser.Parse(contentList, _basePath);
-            return PdfExecutor.Execute(plan);
+            var plan = PdfDslParser.Parse(contentList, options?.RootImagesPath);
+            return await PdfExecutor.ExecuteAsync(plan, options?.OutputFileName, ct);
         } catch (Exception ex) {
             logPdfGenerationError(ex, contentList);
             return null;
@@ -31,9 +39,12 @@ public class PdfFileGenerator {
     }
 
     private void logPdfGenerationError(Exception ex, IEnumerable<string> contentList) {
+        if (string.IsNullOrWhiteSpace(options?.LogPath)) {
+            return;
+        }
 
-        var tmpDir = Path.Combine(_basePath, "tmp");
-        Directory.CreateDirectory(tmpDir); 
+        var tmpDir = Path.Combine(options?.LogPath ?? Path.GetTempPath(), "tmp");
+        Directory.CreateDirectory(tmpDir);
         var filePath = Path.Combine(tmpDir, $"ERROR_PDF_GENERATOR_{DateTime.Now:yyMMddHHmmssfff}_{Guid.NewGuid():n}.txt");
         try {
             File.WriteAllLines(filePath, 

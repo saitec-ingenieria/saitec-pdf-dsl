@@ -8,8 +8,6 @@ using Saitec.PdfDsl.Commands.Common;
 namespace Saitec.PdfDsl.Core;
 
 public sealed class PdfJobConfig {
-    public string BasePath { get; set; } = "";
-    public string FileName { get; set; } = "";
     public bool IsLandscape { get; set; }
     public int PageWidthCm { get; set; }       // 0 = default
     public int PageHeightCm { get; set; }      // 0 = default

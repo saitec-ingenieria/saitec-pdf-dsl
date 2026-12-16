@@ -11,14 +11,14 @@ using Saitec.PdfDsl.Core;
 namespace Saitec.PdfDsl.Dsl;
 
 public static class PdfDslParser {
-    public static PdfDocumentPlan Parse(IEnumerable<string>? rawLines, string basePath) {
+    public static PdfDocumentPlan Parse(IEnumerable<string>? rawLines, string? rootImagesPath) {
         if (rawLines == null) throw new ArgumentNullException(nameof(rawLines));
 
-        var config = new PdfJobConfig { BasePath = basePath };
+        var config = new PdfJobConfig();
         var plan = new PdfDocumentPlan { Config = config };
 
         // First: replace generic vars
-        var text = replaceContentGenericVars(string.Join("\n", rawLines), basePath);
+        var text = replaceContentGenericVars(string.Join("\n", rawLines), rootImagesPath);
         var lines = text
             .Split(['\n', '\r'], StringSplitOptions.RemoveEmptyEntries)
             .Select(line => line.Trim())
@@ -68,10 +68,10 @@ public static class PdfDslParser {
         var value = settings.Length > 1 ? settings[1] : string.Empty;
 
         switch (key) {
-            case "FILENAME":
-            case "PrintFileName":
-                config.FileName = value;
-                break;
+            //case "FILENAME":
+            //case "PrintFileName":
+            //    config.FileName = value;
+            //    break;
 
             case "LANDSCAPE":
                 config.IsLandscape = true;
@@ -109,10 +109,10 @@ public static class PdfDslParser {
         }
     }
 
-    private static string replaceContentGenericVars(string? content, string basePath) {
+    private static string replaceContentGenericVars(string? content, string? rootImagesPath) {
         var ret = content ?? string.Empty;
         ret = ret.Replace("[FECHA_ACTUAL]", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
-        ret = ret.Replace("[RUTA_BASE]", basePath);
+        ret = ret.Replace("[RUTA_BASE]", rootImagesPath ?? string.Empty);
         return ret;
     }
 }
