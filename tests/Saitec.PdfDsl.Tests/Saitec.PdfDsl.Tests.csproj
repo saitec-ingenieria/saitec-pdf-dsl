@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\saitec-pdf-dsl\saitec-pdf-dsl.csproj" />
+    <ProjectReference Include="..\..\src\Saitec.PdfDsl\Saitec.PdfDsl.csproj" />
   </ItemGroup>
 
 </Project>

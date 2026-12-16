@@ -1,13 +1,40 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<TargetFramework>netstandard2.1</TargetFramework>
+		<AssemblyVersion>3.0.1</AssemblyVersion>
+		<FileVersion>3.0.1</FileVersion>
+		<Version>3.0.1</Version>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<AssemblyName>Saitec.Pdf</AssemblyName>
 		<RootNamespace>Saitec.Pdf</RootNamespace>
+		<RepositoryUrl>https://github.com/saitec-ingenieria/saitec-pdf-dsl.git</RepositoryUrl>
 		<Nullable>enable</Nullable>
 		<LangVersion>latest</LangVersion>
-		<IsPackable>false</IsPackable>
-		<ImplicitUsings>disable</ImplicitUsings>
+		<PackageId>Saitec.Pdf</PackageId>
+		<PackageTags>Saitec Pdf;Pdf Generator;Pdf;</PackageTags>
+		<Copyright>Saitec Ingenieria S.A.S. Colombia</Copyright>
+		<Description>
+			Pdf is a small PDF writer for business documents
+			It lets you generate PDF documents.
+		</Description>
+		<PackageReleaseNotes>
+			# Pdf v3.0.1
+		</PackageReleaseNotes>
 	</PropertyGroup>
 
+	<ItemGroup>
+		<None Include="..\..\LICENSE.txt">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+			<Pack>True</Pack>
+			<PackagePath>\</PackagePath>
+		</None>
+		<None Include="README.md">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+			<Pack>True</Pack>
+			<PackagePath>\</PackagePath>
+		</None>
+	</ItemGroup>
 </Project>

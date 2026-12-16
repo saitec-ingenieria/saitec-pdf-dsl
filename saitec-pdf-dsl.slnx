@@ -1,6 +1,6 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/saitec-pdf-dsl/saitec-pdf-dsl.csproj" />
+    <Project Path="src/Saitec.PdfDsl/Saitec.PdfDsl.csproj" />
     <Project Path="src/Saitec.Pdf/Saitec.Pdf.csproj" />
   </Folder>
   <Folder Name="/tests/">

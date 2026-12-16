@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      PROJECT_PATH: src/saitec-pdf-dsl/saitec-pdf-dsl.csproj
+      PROJECT_PATH: src/Saitec.PdfDsl/Saitec.PdfDsl.csproj
 
     steps:
       - name: Checkout

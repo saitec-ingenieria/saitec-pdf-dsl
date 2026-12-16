@@ -26,7 +26,8 @@ public class PdfFileGeneratorTests {
             "CELL:1",
             "CELL:Item A",
             "CELL:10",
-            "TBL-END"
+            "TBL-END",
+            "LINE 20,800,[y],[y]"
         };
 
         var pdfBytes = await generator.GeneratePdfAsync(dslLines, CancellationToken.None);
