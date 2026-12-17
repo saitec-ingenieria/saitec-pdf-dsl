@@ -2,9 +2,9 @@
 
 	<PropertyGroup>
 		<TargetFramework>netstandard2.1</TargetFramework>
-		<AssemblyVersion>3.0.1</AssemblyVersion>
-		<FileVersion>3.0.1</FileVersion>
-		<Version>3.0.1</Version>
+		<AssemblyVersion>3.0.5</AssemblyVersion>
+		<FileVersion>3.0.5</FileVersion>
+		<Version>3.0.5</Version>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
@@ -21,7 +21,7 @@
 			It lets you generate PDF documents.
 		</Description>
 		<PackageReleaseNotes>
-			# Pdf v3.0.1
+			# Pdf v3.0.5
 		</PackageReleaseNotes>
 	</PropertyGroup>
 

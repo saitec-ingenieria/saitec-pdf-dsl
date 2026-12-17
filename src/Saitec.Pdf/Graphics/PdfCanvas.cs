@@ -148,37 +148,28 @@ public sealed class PdfCanvas {
         }
     }
 
-    private sealed class RectangleCommand : CanvasCommand {
-        private readonly double _x;
-        private readonly double _y;
-        private readonly double _width;
-        private readonly double _height;
-        private readonly PdfColor _stroke;
-        private readonly PdfColor? _fill;
-
-        public RectangleCommand(double x, double y, double width, double height, PdfColor stroke, PdfColor? fill) {
-            _x = x;
-            _y = y;
-            _width = width;
-            _height = height;
-            _stroke = stroke;
-            _fill = fill;
-        }
-
+    private sealed class RectangleCommand(
+        double x,
+        double y,
+        double width,
+        double height,
+        PdfColor stroke,
+        PdfColor? fill)
+        : CanvasCommand {
         public override void Write(StringBuilder builder, PageSize pageSize) {
             // y is the top edge. PDF's re operator uses the lower-left corner.
-            var pdfY = pageSize.Height - (_y + _height);
-            if (_fill.HasValue) {
-                builder.Append(_fill.Value.ToFillOperator()).Append('\n');
+            var pdfY = pageSize.Height - (y + height);
+            if (fill.HasValue) {
+                builder.Append(fill.Value.ToFillOperator()).Append('\n');
             }
 
-            builder.Append(_stroke.ToStrokeOperator()).Append('\n');
+            builder.Append(stroke.ToStrokeOperator()).Append('\n');
             builder.Append("1 w\n");
-            builder.Append(PdfNumbers.Format(_x)).Append(' ')
+            builder.Append(PdfNumbers.Format(x)).Append(' ')
                 .Append(PdfNumbers.Format(pdfY)).Append(' ')
-                .Append(PdfNumbers.Format(_width)).Append(' ')
-                .Append(PdfNumbers.Format(_height)).Append(" re\n");
-            builder.Append(_fill.HasValue ? "B\n" : "S\n");
+                .Append(PdfNumbers.Format(width)).Append(' ')
+                .Append(PdfNumbers.Format(height)).Append(" re\n");
+            builder.Append(fill.HasValue ? "B\n" : "S\n");
         }
     }
 
