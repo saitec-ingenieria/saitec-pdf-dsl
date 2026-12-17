@@ -24,7 +24,7 @@ public sealed class PdfRenderContext {
         Document = new PdfDocument();
         Fonts = new Dictionary<string, PdfFont>(StringComparer.OrdinalIgnoreCase);
 
-        const string defaultKey = "arial,11,bold";
+        const string defaultKey = "arial,11";
         Fonts[defaultKey] = Document.Fonts.Add("Arial", 11, PdfFontStyle.Regular);
         CurrentFontKey = defaultKey;
 

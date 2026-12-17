@@ -49,6 +49,8 @@ PdfCommandFactory.Register("MYCMD", (args, cfg) => new MyCustomCommand(args));
 - Background colors  
 - Captions  
 - Secondary text under the main cell text, with its own font  
+- Table border width and color  
+- Cell font, font color, and background through `CELL-STYLE`  
 - **Repeating header rows on every new page**  
 
 ### ✔ Conditional blocks  
@@ -142,6 +144,26 @@ CELL:3
 CELL:Product C
 CELL:18
 
+TBL-END
+```
+
+## Table Border And Cell Style
+
+`TBL-SETUP` applies to the current table. Border width is in points. `CELL-STYLE` applies to every cell created after it, until another `CELL-STYLE` changes that property. A background on the `CELL` line still overrides `CELL-STYLE:BG-COLOR` for that cell.
+
+```
+TBL-START:10,50,2,2;40,80,40
+TBL-SETUP:BORDER-WIDTH:1.5
+TBL-SETUP:BORDER-COLOR:RGB:0,0,0
+
+CELL-STYLE:FONT:Arial,11,bold
+CELL-STYLE:FG-COLOR:Red
+CELL-STYLE:BG-COLOR:RGB:220,220,220
+CELL:Product A
+
+CELL-STYLE:FONT-WEIGHT:regular
+CELL-STYLE:FG-COLOR:Black
+CELL:Product B
 TBL-END
 ```
 

@@ -5,6 +5,7 @@
 using System;
 using System.Collections.Generic;
 using Saitec.Pdf.Fonts;
+using Saitec.Pdf.Graphics;
 using Saitec.PdfDsl.Primitives;
 using Saitec.PdfDsl.Rendering;
 
@@ -24,6 +25,7 @@ public sealed class TableCell {
     public TextAlign Align { get; set; }
     public PdfFont Font { get; set; } = null!;
     public PdfFont? SecondaryFont { get; set; }
+    public string? ForegroundColor { get; set; }
     public string? BackgroundColor { get; set; }
     public int ColSpan { get; set; } = 1;
     public bool IsCaption { get; set; }
@@ -43,20 +45,15 @@ public sealed class TableCell {
         Height = height;
     }
 
-    public void Print(double x, double yStart, PdfPrintContext ctx) {
-        // Background / border
-        if (!string.IsNullOrEmpty(BackgroundColor)) {
-            ctx.DrawFilledRectangle(x, yStart, Width, RowHeight, BackgroundColor);
-        } else {
-            ctx.DrawRectangle(x, yStart, Width, RowHeight);
-        }
+    public void Print(double x, double yStart, PdfPrintContext ctx, double borderWidth, string? borderColor) {
+        ctx.DrawCellBorder(x, yStart, Width, RowHeight, BackgroundColor, borderColor, borderWidth);
 
-        // Start point for text (with top padding)
+        var textColor = Colors.TryParse(ForegroundColor, out var parsed) ? parsed : Colors.Black;
         var y = yStart + Padding - Spacing / 2d;
-        drawLines(x, ref y, ctx, Lines, Font);
+        drawLines(x, ref y, ctx, Lines, Font, textColor);
 
         if (SecondaryFont != null) {
-            drawLines(x, ref y, ctx, SecondaryLines, SecondaryFont);
+            drawLines(x, ref y, ctx, SecondaryLines, SecondaryFont, textColor);
         }
     }
 
@@ -105,7 +102,7 @@ public sealed class TableCell {
         return (Spacing + lineHeight) * lines.Count;
     }
 
-    private void drawLines(double x, ref double y, PdfPrintContext ctx, IReadOnlyList<string> lines, PdfFont font) {
+    private void drawLines(double x, ref double y, PdfPrintContext ctx, IReadOnlyList<string> lines, PdfFont font, PdfColor color) {
         foreach (var line in lines) {
             var measure = ctx.MeasureTextSize(line, font);
             y += measure.Height + Spacing;
@@ -116,7 +113,7 @@ public sealed class TableCell {
                 _ => x + Padding
             };
 
-            ctx.DrawString(internalX, y, line, font);
+            ctx.DrawString(internalX, y, line, font, color);
         }
     }
 }

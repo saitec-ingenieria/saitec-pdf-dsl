@@ -15,6 +15,11 @@ public sealed class TableObject {
     public double Padding { get; set; } = 2;
     public double Spacing { get; set; } = 5;
     public double TopMargin { get; set; } = 5;
+    public double BorderWidth { get; set; } = 1;
+    public string? BorderColor { get; set; }
+    public PdfFont? StyleFont { get; set; }
+    public string? StyleForeground { get; set; }
+    public string? StyleBackground { get; set; }
 
     public double X { get; set; }
     public double Y { get; set; }
@@ -69,7 +74,9 @@ public sealed class TableObject {
                 .Take(colSpan)
                 .Sum(),
             Spacing = Spacing,
-            Font = font
+            Font = StyleFont ?? font,
+            ForegroundColor = StyleForeground,
+            BackgroundColor = StyleBackground
         };
 
         _currentRow.Cells.Add(cell);
@@ -130,7 +137,7 @@ public sealed class TableObject {
         var x = X;
 
         foreach (var cell in row.Cells) {
-            cell.Print(x, y, ctx);
+            cell.Print(x, y, ctx, BorderWidth, BorderColor);
             x += cell.Width;
         }
 

@@ -111,4 +111,30 @@ public class PdfFileGeneratorTests {
         Assert.Contains("/ColorSpace /DeviceRGB", text);
         Assert.DoesNotContain("Error imagen", text);
     }
+
+    [Fact]
+    public async Task GeneratePdfAsync_TableStyle_AppliesBorderAndCellStyle() {
+        var generator = new PdfFileGenerator();
+        var dslLines = new List<string> {
+            "TBL-START:10,30,2,2;200,40",
+            "TBL-SETUP:BORDER-WIDTH:2",
+            "TBL-SETUP:BORDER-COLOR:Red",
+            "CELL-STYLE:FONT:Arial,11,bold",
+            "CELL-STYLE:FG-COLOR:Red",
+            "CELL-STYLE:BG-COLOR:RGB:220,220,220",
+            "CELL:Styled",
+            "TBL-END"
+        };
+
+        var pdfBytes = await generator.GeneratePdfAsync(dslLines, CancellationToken.None);
+
+        Assert.NotNull(pdfBytes);
+        var text = Encoding.Latin1.GetString(pdfBytes!);
+        Assert.Contains("(Styled) Tj", text);
+        Assert.Contains("2 w\n", text);
+        Assert.Contains("1 0 0 RG\n", text);
+        Assert.Contains("1 0 0 rg\n", text);
+        Assert.Contains("0.863 0.863 0.863 rg\n", text);
+        Assert.Contains("/BaseFont /Helvetica-Bold", text);
+    }
 }

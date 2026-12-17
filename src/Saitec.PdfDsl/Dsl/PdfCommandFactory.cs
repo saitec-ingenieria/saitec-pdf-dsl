@@ -41,11 +41,13 @@ public static class PdfCommandFactory {
 
             // Table
             ["TBL-START"]   = (args, _) => new TableStartCommand(args),
+            ["TBL-SETUP"]   = (args, _) => new TableSetupCommand(args),
             ["TBL-CAPTION"] = (args, _) => new TableCaptionCommand(args),
             ["TBL-PADDING"] = (args, _) => new TablePaddingCommand(args),
             ["TBL-HEADER-START"] = (_, _) => new TableHeaderStartCommand(),
             ["TBL-HEADER-END"]   = (_, _) => new TableHeaderEndCommand(),
             ["CELL"]        = (args, _) => new TableCellCommand(args),
+            ["CELL-STYLE"]  = (args, _) => new TableCellStyleCommand(args),
             ["CELL-SUB"]    = (args, _) => new TableCellSubCommand(args),
             ["TBL-END"]     = (_, _) => new TableEndCommand()
         };

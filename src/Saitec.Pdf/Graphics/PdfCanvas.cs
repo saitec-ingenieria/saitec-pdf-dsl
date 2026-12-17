@@ -40,11 +40,19 @@ public sealed class PdfCanvas {
     }
 
     public void DrawRectangle(double x, double y, double width, double height) {
-        _commands.Add(new RectangleCommand(x, y, width, height, Colors.Black, null));
+        DrawRectangle(x, y, width, height, Colors.Black, null, 1);
     }
 
     public void DrawRectangle(double x, double y, double width, double height, PdfColor stroke, PdfColor fill) {
-        _commands.Add(new RectangleCommand(x, y, width, height, stroke, fill));
+        DrawRectangle(x, y, width, height, stroke, fill, 1);
+    }
+
+    public void DrawRectangle(double x, double y, double width, double height, PdfColor stroke, PdfColor? fill, double strokeWidth) {
+        if (strokeWidth < 0 || double.IsNaN(strokeWidth)) {
+            strokeWidth = 1;
+        }
+
+        _commands.Add(new RectangleCommand(x, y, width, height, stroke, fill, strokeWidth));
     }
 
     public void DrawImage(PdfImage image, double x, double y, double width, double height) {
@@ -154,7 +162,8 @@ public sealed class PdfCanvas {
         double width,
         double height,
         PdfColor stroke,
-        PdfColor? fill)
+        PdfColor? fill,
+        double strokeWidth)
         : CanvasCommand {
         public override void Write(StringBuilder builder, PageSize pageSize) {
             // y is the top edge. PDF's re operator uses the lower-left corner.
@@ -164,7 +173,7 @@ public sealed class PdfCanvas {
             }
 
             builder.Append(stroke.ToStrokeOperator()).Append('\n');
-            builder.Append("1 w\n");
+            builder.Append(PdfNumbers.Format(strokeWidth)).Append(" w\n");
             builder.Append(PdfNumbers.Format(x)).Append(' ')
                 .Append(PdfNumbers.Format(pdfY)).Append(' ')
                 .Append(PdfNumbers.Format(width)).Append(' ')
